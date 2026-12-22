@@ -1,0 +1,52 @@
+pipeline:
+  id: pipeline_herospaladaa_laravel_test_build_e010
+  name: pipeline_herospaladaa_laravel_test_build_e010
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Install PHP and Dependencies
+          id: install_php_and_deps
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq software-properties-common
+              sudo add-apt-repository -y ppa:ondrej/php
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq php8.3-cli php8.3-xml php8.3-mbstring php8.3-curl php8.3-zip php8.3-sqlite3 php8.3-pcov unzip
+              php -v
+              curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+              composer install --no-interaction --prefer-dist
+              cp .env.example .env
+              php artisan key:generate
+        - name: Run Tests
+          id: run_tests
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              mkdir -p .harness/reports .harness/coverage
+              php artisan test --log-junit .harness/reports/junit.xml --coverage-cobertura .harness/coverage/coverage.xml
+            report:
+              type: junit
+              paths:
+                - .harness/reports/junit.xml
+        - name: Upload Coverage
+          id: upload_coverage
+          run:
+            shell: bash
+            script: |-
+              test -s ".harness/coverage/coverage.xml"
+              hcli cov upload --file=".harness/coverage/coverage.xml"
+  tags:
+    onboarding: "true"
