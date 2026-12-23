@@ -13,3 +13,11 @@ steps:
       - composer install --no-interaction --prefer-dist
       - php artisan key:generate
       - php artisan test
+  
+  - name: build-docker
+    image: plugins/docker
+    settings:
+      repo: herospaladaa/laravel-test
+      tags:
+        - latest
+      dry_run: true
