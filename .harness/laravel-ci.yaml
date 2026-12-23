@@ -1,0 +1,15 @@
+kind: pipeline
+type: docker
+name: laravel-ci
+
+steps:
+  - name: test
+    image: php:8.3-cli
+    commands:
+      - apt-get update && apt-get install -y git unzip libzip-dev
+      - docker-php-ext-install zip
+      - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+      - cp .env.example .env
+      - composer install --no-interaction --prefer-dist
+      - php artisan key:generate
+      - php artisan test
