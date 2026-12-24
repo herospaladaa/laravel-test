@@ -17,7 +17,7 @@ steps:
   - name: build-docker
     image: plugins/docker
     settings:
-      repo: herospaladaa/laravel-test
+      repo: herospalada/laravel-test
       tags:
         - latest
       username: herospalada
