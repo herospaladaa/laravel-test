@@ -20,4 +20,6 @@ steps:
       repo: herospaladaa/laravel-test
       tags:
         - latest
-      dry_run: true
+      username: herospalada
+      password:
+        from_secret: docker_password
